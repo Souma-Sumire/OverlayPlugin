@@ -103,9 +103,9 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Combatant
                     TransformationId = mem.TransformationId,
                     WeaponId = mem.WeaponId
                 };
-                combatant.IsTargetable =
-                    (combatant.ModelStatus == ModelStatus.Visible)
-                    && ((combatant.Status == ObjectStatus.NormalActorStatus) || (combatant.Status == ObjectStatus.NormalSubActorStatus));
+                combatant.IsTargetable = mem.TargetableStatus.HasFlag(
+                    ObjectTargetableFlags.IsTargetable
+                );
                 if (combatant.Type != ObjectType.PC && combatant.Type != ObjectType.Monster)
                 {
                     // Other types have garbage memory for hp.
@@ -147,6 +147,9 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Combatant
 
             [FieldOffset(0x98)]
             public byte Status;
+
+            [FieldOffset(0x9A)]
+            public ObjectTargetableFlags TargetableStatus;
 
             [FieldOffset(0xB0)]
             public Single PosX;

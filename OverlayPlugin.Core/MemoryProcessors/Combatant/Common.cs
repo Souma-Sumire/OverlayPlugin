@@ -53,6 +53,14 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Combatant
          */
     }
 
+    [Flags]
+    public enum ObjectTargetableFlags : byte
+    {
+        IsTargetable = 1 << 1,
+        Unk1 = 1 << 2,
+        ReadyToDraw = 1 << 6,
+    }
+
     /// <summary>An int that describes the 3D model visibility.</summary>
     // In a fight like O1N, where the main boss (Alte Roite) momentarily disappears and appears at the edge of the map to do his knockback,
     // the ModelStatus gets set to 16384 (Hidden), but the ObjectStatus remains at 191. The fact that the ObjectStatus doesn't change to 189 could mean that 
