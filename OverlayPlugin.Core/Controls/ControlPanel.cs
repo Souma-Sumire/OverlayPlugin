@@ -159,7 +159,7 @@ namespace RainbowMage.OverlayPlugin
             };
 
             // Invoke in UI thread if needed to avoid WinForms issues.
-            // See https://github.com/OverlayPlugin/OverlayPlugin/issues/254
+            // See https://github.com/Souma-Sumire/OverlayPlugin/issues/254
             if (ActGlobals.oFormActMain.InvokeRequired)
             {
                 ActGlobals.oFormActMain.Invoke(appendText);

@@ -17,7 +17,7 @@ namespace RainbowMage.OverlayPlugin.Updater
         private static readonly HttpClient client = new HttpClient();
         static HttpClientWrapper()
         {
-            client.DefaultRequestHeaders.Add("User-Agent", "OverlayPlugin/OverlayPlugin v" + Assembly.GetExecutingAssembly().GetName().Version.ToString());
+            client.DefaultRequestHeaders.Add("User-Agent", "Souma-Sumire/OverlayPlugin v" + Assembly.GetExecutingAssembly().GetName().Version.ToString());
         }
 
         public static void Init(string pluginDirectory)

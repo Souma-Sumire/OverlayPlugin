@@ -66,4 +66,4 @@ Once finished, the plugin file `OverlayPlugin.dll` will appear in the `out` fold
 
 MIT license. See LICENSE.txt for details.
 
-[releases]: https://github.com/OverlayPlugin/OverlayPlugin/releases
+[releases]: https://github.com/Souma-Sumire/OverlayPlugin/releases

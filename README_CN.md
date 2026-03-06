@@ -4,7 +4,7 @@
 
 ## 下载
 
-你可以从[release page](https://github.com/OverlayPlugin/OverlayPlugin/releases)下载发行版和预发行版档案。
+你可以从[release page](https://github.com/Souma-Sumire/OverlayPlugin/releases)下载发行版和预发行版档案。
 
 ## 系统要求
 
@@ -27,7 +27,7 @@
 
 ## 如何编译
 
-这些说明仅在您要修改此插件时才对您有意义。要安装此插件，请转至[release page](https://github.com/OverlayPlugin/OverlayPlugin/releases)。
+这些说明仅在您要修改此插件时才对您有意义。要安装此插件，请转至[release page](https://github.com/Souma-Sumire/OverlayPlugin/releases)。
 * 安装Visual Studio 2019（早期版本未经测试但可能可以工作）和.NET桌面工作负载工具
 * 用git查看源代码，或将源代码下载为ZIP文件并解压缩。
 * 运行`tools/fetch_deps.ps1`
@@ -55,4 +55,4 @@ dotnet build .\HtmlRenderer\HtmlRenderer.csproj -c Debug
 
 MIT许可证。有关详情请参见LICENSE.txt。
 
-[releases]: https://github.com/OverlayPlugin/OverlayPlugin/releases
+[releases]: https://github.com/Souma-Sumire/OverlayPlugin/releases

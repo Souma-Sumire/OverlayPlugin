@@ -4,7 +4,7 @@ tl;dr: OverlayPlugin will break in 6.2 and will require all users to perform man
 
 ## Details
 
-OverlayPlugin is moving from <https://github.com/ngld/OverlayPlugin/> to <https://github.com/OverlayPlugin/OverlayPlugin>.
+OverlayPlugin is moving from <https://github.com/ngld/OverlayPlugin/> to <https://github.com/Souma-Sumire/OverlayPlugin>.
 Unfortunately, nobody has a way to make a release from the old version to update automatically and so you (the user) have to do this manually on your machine (sorry).
 
 The old version might continue working for a few use cases for some time,

@@ -44,4 +44,4 @@ ACT에서 `Plugins` 탭으로 이동한 다음 `OverlayPlugin.dll` 탭으로 이
 
 MIT 라이센스. 자세한 내용은 LICENSE.txt를 참고하세요.
 
-[releases]: https://github.com/OverlayPlugin/OverlayPlugin/releases
+[releases]: https://github.com/Souma-Sumire/OverlayPlugin/releases

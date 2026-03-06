@@ -4,7 +4,7 @@ description: >- # this means to ignore newlines until "baseurl:"
 baseurl: "/OverlayPlugin"
 url: "https://overlayplugin.github.io/OverlayPlugin"
 github_username: OverlayPlugin
-repository: OverlayPlugin/OverlayPlugin
+repository: Souma-Sumire/OverlayPlugin
 
 # Build settings
 #theme: jekyll-text-theme

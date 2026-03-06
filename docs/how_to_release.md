@@ -23,5 +23,5 @@ Get review approval and merge the PR.
 ### Publish Release
 
 Once the PR has landed, the `release.yml` workflow will run.
-You can check <https://github.com/OverlayPlugin/OverlayPlugin/actions/workflows/release.yml> to see the progress of this step.
+You can check <https://github.com/Souma-Sumire/OverlayPlugin/actions/workflows/release.yml> to see the progress of this step.
 Once it finishes, a release is published automatically.
