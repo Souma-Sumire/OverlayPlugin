@@ -48,7 +48,7 @@
             this.lblUrlConfidentWarning = new System.Windows.Forms.Label();
             this.txtOverlayUrl = new System.Windows.Forms.TextBox();
             this.urlGeneratorBox = new System.Windows.Forms.GroupBox();
-            this.tabControl = new System.Windows.Forms.TabControl();
+            this.tabControl = new RainbowMage.OverlayPlugin.TopTabControlExt();
             this.introPage = new System.Windows.Forms.TabPage();
             this.lblWsserverIntro = new System.Windows.Forms.Label();
             this.settingsPage = new System.Windows.Forms.TabPage();
@@ -333,7 +333,7 @@
         private System.Windows.Forms.Label lblUrlConfidentWarning;
         private System.Windows.Forms.TextBox txtOverlayUrl;
         private System.Windows.Forms.GroupBox urlGeneratorBox;
-        private System.Windows.Forms.TabControl tabControl;
+        private RainbowMage.OverlayPlugin.TopTabControlExt tabControl;
         private System.Windows.Forms.TabPage settingsPage;
         private System.Windows.Forms.TabPage tunnelPage;
         private System.Windows.Forms.Button simpStopBtn;

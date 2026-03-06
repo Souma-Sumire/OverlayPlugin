@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MiniParseConfigPanel));
-            this.tabControl1 = new System.Windows.Forms.TabControl();
+            this.tabControl1 = new RainbowMage.OverlayPlugin.TopTabControlExt();
             this.tabGeneral = new System.Windows.Forms.TabPage();
             this.label14 = new System.Windows.Forms.Label();
             this.cbHideOutOfCombat = new System.Windows.Forms.CheckBox();
@@ -497,7 +497,7 @@
 
         #endregion
 
-        private System.Windows.Forms.TabControl tabControl1;
+        private RainbowMage.OverlayPlugin.TopTabControlExt tabControl1;
         private System.Windows.Forms.TabPage tabGeneral;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label2;
