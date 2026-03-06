@@ -77,7 +77,8 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors.PacketHelper
             if (process != null)
             {
                 var gameVersion = ffxiv.GetGameVersion();
-                this.logger?.Log(LogLevel.Info, $"[LineBaseCustom] Process changed. Detected GameVersion: {gameVersion ?? "null"}. Reloading opcodes for {this.opcodeName}...");
+                var region = ffxiv.GetMachinaRegion();
+                this.logger?.Log(LogLevel.Info, $"[LineBaseCustom] Process changed. Region: {region}, GameVersion: {gameVersion ?? "null"}. Reloading opcodes for {this.opcodeName}...");
 
                 packetHelper = RegionalizedPacketHelper<
                     HeaderStruct_Global, PacketStruct_Global,
@@ -87,7 +88,13 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors.PacketHelper
 
                 if (packetHelper != null && this.logger != null)
                 {
-                    this.logger.Log(LogLevel.Info, $"[LineBaseCustom] Updated PacketHelper for {this.opcodeName}: Global=0x{packetHelper.global.Opcode:X}, CN=0x{packetHelper.cn.Opcode:X}, KR=0x{packetHelper.kr.Opcode:X}, TC=0x{packetHelper.tc.Opcode:X}");
+                    var activeHelper = packetHelper[region];
+                    var activeOpcode = activeHelper is PacketHelper<HeaderStruct_Global, PacketStruct_Global> h1 ? h1.Opcode
+                                     : activeHelper is PacketHelper<HeaderStruct_CN, PacketStruct_CN> h2 ? h2.Opcode
+                                     : activeHelper is PacketHelper<HeaderStruct_KR, PacketStruct_KR> h3 ? h3.Opcode
+                                     : activeHelper is PacketHelper<HeaderStruct_TC, PacketStruct_TC> h4 ? h4.Opcode
+                                     : (ushort)0;
+                    this.logger.Log(LogLevel.Info, $"[LineBaseCustom] {this.opcodeName} active opcode for region {region}: 0x{activeOpcode:X} (All: Global=0x{packetHelper.global.Opcode:X}, CN=0x{packetHelper.cn.Opcode:X}, KR=0x{packetHelper.kr.Opcode:X}, TC=0x{packetHelper.tc.Opcode:X})");
                 }
             }
         }

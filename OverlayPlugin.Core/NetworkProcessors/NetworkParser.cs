@@ -22,12 +22,13 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
 
         private static FFXIVRepository ffxiv;
         private GameRegion? currentRegion;
+        private readonly ILogger logger;
 
         private const string machinaPacketName = "ActorControl";
 
         public NetworkParser(TinyIoCContainer container)
         {
-            var logger = container.Resolve<ILogger>();
+            this.logger = container.Resolve<ILogger>();
 
             ffxiv = ffxiv ?? container.Resolve<FFXIVRepository>();
             ffxiv.RegisterNetworkParser(Parse);
@@ -45,6 +46,17 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
                 return;
 
             currentRegion = null;
+
+            if (process != null)
+            {
+                var gameVersion = ffxiv.GetGameVersion();
+                this.logger?.Log(LogLevel.Info, $"[NetworkParser] Process changed. Detected GameVersion: {gameVersion ?? "null"}. Reloading Machina opcodes for {machinaPacketName}...");
+
+                if (!MachinaRegionalizedPacketHelper<ActorControlPacket>.Create(machinaPacketName, out actorControlPacketHelper))
+                {
+                    logger?.Log(LogLevel.Error, $"[NetworkParser] Failed to re-create {machinaPacketName} packet helper from Machina structs");
+                }
+            }
         }
 
         private unsafe void Parse(string id, long epoch, byte[] message)
