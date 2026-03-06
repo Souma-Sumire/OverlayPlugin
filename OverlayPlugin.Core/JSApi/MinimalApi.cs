@@ -47,7 +47,7 @@ namespace RainbowMage.OverlayPlugin
 
         public void HandleEvent(JObject e)
         {
-            renderer.ExecuteScript("if(window.__OverlayCallback) __OverlayCallback(" + e.ToString(Formatting.None) + ");");
+            renderer.ExecuteScript("if(window.__OverlayCallback) __OverlayCallback(" + JsonCompat.SerializeCompact(e) + ");");
         }
 
         // Also handles (un)subscription to make switching between this and WS easier.
@@ -58,7 +58,7 @@ namespace RainbowMage.OverlayPlugin
                 var result = dispatcher.ProcessHandlerMessage(this, data);
                 if (callback != null)
                 {
-                    Renderer.ExecuteCallback(callback, result?.ToString(Formatting.None));
+                    Renderer.ExecuteCallback(callback, JsonCompat.SerializeCompact(result));
                 }
             });
         }

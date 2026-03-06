@@ -42,7 +42,23 @@ These instructions are only relevant to you if you want to modify the plugin. To
 * Install Visual Studio 2019 (earlier versions might work as well but haven't been tested) and the .NET desktop workload through its installer
 * Checkout source codes with git, or download source code as ZIP and extract.
 * Run `tools/fetch_deps.ps1`
-* Run `build.bat`
+* For normal development builds, use the standard .NET CLI command:
+
+```powershell
+dotnet build .\OverlayPlugin.sln -c Debug
+```
+
+* If you only want to validate the Chromium / CefSharp side, you can build just the renderer project:
+
+```powershell
+dotnet build .\HtmlRenderer\HtmlRenderer.csproj -c Debug
+```
+
+* If you want the packaged release output instead of a normal development build, run `build.bat` or `build.ps1`.
+
+`build.bat` / `build.ps1` are release packaging entry points, not just plain build commands. They call `dotnet publish`, collect output files into `out\Release`, and create archives.
+
+* If you need to produce the standalone CEF redistribution archive, run `build-cef-redists.ps1`.
 
 Once finished, the plugin file `OverlayPlugin.dll` will appear in the `out` folder. It will either be in the `Release` or `Debug` subfolder depending on which configuration you built.
 

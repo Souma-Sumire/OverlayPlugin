@@ -130,7 +130,7 @@ namespace RainbowMage.OverlayPlugin
                 var result = dispatcher.ProcessHandlerMessage(receiver, data);
                 if (callback != null)
                 {
-                    Renderer.ExecuteCallback(callback, result?.ToString(Newtonsoft.Json.Formatting.None));
+                    Renderer.ExecuteCallback(callback, JsonCompat.SerializeCompact(result));
                 }
             });
         }

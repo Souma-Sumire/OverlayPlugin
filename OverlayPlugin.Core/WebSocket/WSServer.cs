@@ -296,7 +296,7 @@ namespace RainbowMage.OverlayPlugin
                     return;
                 }
 
-                _conn.Send(e.ToString(Formatting.None));
+                _conn.Send(JsonCompat.SerializeCompact(e));
             }
 
             public void OnMessage(string message)
@@ -370,7 +370,7 @@ namespace RainbowMage.OverlayPlugin
                             response["rseq"] = data["rseq"];
                         }
 
-                        _conn.Send(response.ToString(Formatting.None));
+                        _conn.Send(JsonCompat.SerializeCompact(response));
                     }
                     catch (Exception ex)
                     {
@@ -442,16 +442,16 @@ namespace RainbowMage.OverlayPlugin
                     switch (e["type"].ToString())
                     {
                         case "CombatData":
-                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"CombatData\",\"msg\":" + e.ToString(Formatting.None) + "}");
+                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"CombatData\",\"msg\":" + JsonCompat.SerializeCompact(e) + "}");
                             break;
                         case "LogLine":
                             _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"Chat\",\"msg\":" + JsonConvert.SerializeObject(e["rawLine"].ToString()) + "}");
                             break;
                         case "ChangeZone":
-                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"ChangeZone\",\"msg\":" + e.ToString(Formatting.None) + "}");
+                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"ChangeZone\",\"msg\":" + JsonCompat.SerializeCompact(e) + "}");
                             break;
                         case "ChangePrimaryPlayer":
-                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"SendCharName\",\"msg\":" + e.ToString(Formatting.None) + "}");
+                            _conn.Send("{\"type\":\"broadcast\",\"msgtype\":\"SendCharName\",\"msg\":" + JsonCompat.SerializeCompact(e) + "}");
                             break;
                     }
                 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -300,6 +300,7 @@ namespace RainbowMage.OverlayPlugin
                             // in that list.
                             this.label.Text = "Init Phase 2: Addons";
                             await Task.Run(LoadAddons);
+                            Config.ResolvePendingOverlayConfigs();
                             wsConfigPanel.RebuildOverlayOptions();
 
                             this.label.Text = "Init Phase 2: UI";
@@ -618,3 +619,4 @@ namespace RainbowMage.OverlayPlugin
         }
     }
 }
+

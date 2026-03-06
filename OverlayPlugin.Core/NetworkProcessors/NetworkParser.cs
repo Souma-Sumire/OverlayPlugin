@@ -8,6 +8,7 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
     {
         public event EventHandler<OnlineStatusChangedArgs> OnOnlineStatusChanged;
 
+        private readonly FFXIVRepository repository;
         private Type MessageType = null;
         private int ActorControl142_Size = 0;
         private int MessageType_Offset = 0;
@@ -24,6 +25,7 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
         public NetworkParser(TinyIoCContainer container)
         {
             var logger = container.Resolve<ILogger>();
+            repository = container.Resolve<FFXIVRepository>();
 
             try
             {
@@ -55,7 +57,7 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
                 logger.Log(LogLevel.Debug, $"ActorControl = {ActorControl142_Opcode.ToString("x")}");
 #endif
 
-                container.Resolve<FFXIVRepository>().RegisterNetworkParser(Parse);
+                repository.RegisterNetworkParser(Parse);
             }
             catch (System.IO.FileNotFoundException)
             {
@@ -110,16 +112,68 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
 
         public ushort GetOpcode(string name)
         {
+            var opcodes = FFXIVRepository.GetMachinaOpcodes();
+            if (opcodes != null)
+            {
+                if (opcodes.TryGetValue(repository.GetMachinaRegion(), out var regionalOpcodes) &&
+                    regionalOpcodes.TryGetValue(name, out var opcode))
+                {
+                    return opcode;
+                }
+
+                foreach (var regionOpcodes in opcodes.Values)
+                {
+                    if (regionOpcodes.TryGetValue(name, out opcode))
+                    {
+                        return opcode;
+                    }
+                }
+            }
+
             // FFXIV_ACT_Plugin 2.0.4.14 converted Server_MessageType from enum to struct. Deal with each type appropriately.
+            if (MessageType == null)
+            {
+                throw new Exception($"Server_MessageType not found while looking up opcode {name}.");
+            }
+
             if (MessageType.IsEnum)
             {
                 return (ushort)GetEnumValue(MessageType, name);
             }
-            else
+
+            var field = MessageType.GetField(name, BindingFlags.Public | BindingFlags.Static);
+            if (field != null)
             {
-                var value = MessageType.GetField(name).GetValue(null);
-                return (ushort)value.GetType().GetProperty("InternalValue").GetValue(value);
+                var value = field.GetValue(null);
+                var internalValue = value?.GetType().GetProperty("InternalValue");
+                if (internalValue != null)
+                {
+                    return (ushort)internalValue.GetValue(value);
+                }
+
+                if (value is ushort ushortValue)
+                {
+                    return ushortValue;
+                }
             }
+
+            var property = MessageType.GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+            if (property != null)
+            {
+                var value = property.GetValue(null);
+                var internalValue = value?.GetType().GetProperty("InternalValue");
+                if (internalValue != null)
+                {
+                    return (ushort)internalValue.GetValue(value);
+                }
+
+                if (value is ushort ushortValue)
+                {
+                    return ushortValue;
+                }
+            }
+
+            throw new Exception($"Opcode {name} not found in Machina Server_MessageType or OpcodeManager.");
         }
 
         public unsafe void Parse(string id, long epoch, byte[] message)

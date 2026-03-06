@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -414,22 +414,41 @@ namespace RainbowMage.OverlayPlugin
                 }
             }
 
-            // Convert Overlays
-            OverlayObjects = new List<JObject>();
+            // Serialize resolved overlays plus unresolved raw configs, but don't keep the serialized
+            // list in memory. Keeping it in OverlayObjects causes the next save in the same session
+            // to append the resolved overlays again.
+            var unresolvedOverlayObjects = OverlayObjects ?? new List<JObject>();
+            var serializedOverlayObjects = new List<JObject>();
+            var seenOverlayKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var item in this.Overlays)
             {
                 var obj = JObject.FromObject(item);
                 obj["$type"] = item.GetType().FullName + ", " + item.GetType().Assembly.GetName();
-                OverlayObjects.Add(obj);
+                AddOverlayObjectIfUnique(serializedOverlayObjects, seenOverlayKeys, obj, "SaveConfig");
             }
 
-            using (var stream = new StreamWriter(filePath))
+            foreach (var item in unresolvedOverlayObjects)
             {
-                var serializer = new JsonSerializer();
-                serializer.Formatting = Formatting.Indented;
-                serializer.TypeNameHandling = TypeNameHandling.Auto;
-                serializer.Serialize(stream, this);
+                AddOverlayObjectIfUnique(serializedOverlayObjects, seenOverlayKeys, (JObject)item.DeepClone(), "SaveConfig");
+            }
+
+            var previousOverlayObjects = OverlayObjects;
+            OverlayObjects = serializedOverlayObjects;
+
+            try
+            {
+                using (var stream = new StreamWriter(filePath))
+                {
+                    var serializer = new JsonSerializer();
+                    serializer.Formatting = Formatting.Indented;
+                    serializer.TypeNameHandling = TypeNameHandling.Auto;
+                    serializer.Serialize(stream, this);
+                }
+            }
+            finally
+            {
+                OverlayObjects = previousOverlayObjects;
             }
 
             isDirty = false;
@@ -446,36 +465,8 @@ namespace RainbowMage.OverlayPlugin
             }
 
             this.IsFirstLaunch = false;
-
-            // Convert Overlays
-            var overlayLeftOvers = new List<JObject>();
             this.Overlays = new OverlayConfigList<IOverlayConfig>(this.logger);
-
-            foreach (var item in this.OverlayObjects)
-            {
-                try
-                {
-                    var typeName = item["$type"].ToString();
-                    var type = GetType(typeName.Split(',')[0]);
-                    if (type == null)
-                    {
-                        throw new Exception($"Type {typeName} not found!");
-                    }
-
-                    this.Overlays.Add((IOverlayConfig)JsonConvert.DeserializeObject(
-                        item.ToString(Formatting.None),
-                        type,
-                        new ConfigCreationConverter(_container)
-                    ));
-                }
-                catch (Exception e)
-                {
-                    this.logger.Log(LogLevel.Error, $"Failed to load an overlay config: ${e}");
-                    overlayLeftOvers.Add(item);
-                }
-            }
-
-            this.OverlayObjects = overlayLeftOvers;
+            ResolvePendingOverlayConfigs();
         }
 
         public static PluginConfig LoadJson(string path, TinyIoCContainer container)
@@ -500,5 +491,110 @@ namespace RainbowMage.OverlayPlugin
             }
             return null;
         }
+
+        internal void ResolvePendingOverlayConfigs()
+        {
+            var pendingOverlayObjects = OverlayObjects ?? new List<JObject>();
+            var unresolvedOverlayObjects = new List<JObject>();
+            var seenOverlayKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in pendingOverlayObjects)
+            {
+                if (IsDuplicateOverlayObject(seenOverlayKeys, item, "LoadConfig"))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    this.Overlays.Add(DeserializeOverlayConfig(item));
+                }
+                catch (Exception e)
+                {
+                    this.logger.Log(LogLevel.Warning, "Failed to load an overlay config for now; preserving raw config for retry/save: {0}", e.Message);
+                    unresolvedOverlayObjects.Add(item);
+                }
+            }
+
+            this.OverlayObjects = unresolvedOverlayObjects;
+        }
+
+        private void AddOverlayObjectIfUnique(List<JObject> overlayObjects, HashSet<string> seenOverlayKeys, JObject item, string context)
+        {
+            if (IsDuplicateOverlayObject(seenOverlayKeys, item, context))
+            {
+                return;
+            }
+
+            overlayObjects.Add(item);
+        }
+
+        private bool IsDuplicateOverlayObject(HashSet<string> seenOverlayKeys, JObject item, string context)
+        {
+            var overlayKey = GetOverlayIdentity(item);
+            if (overlayKey == null)
+            {
+                return false;
+            }
+
+            if (seenOverlayKeys.Add(overlayKey))
+            {
+                return false;
+            }
+
+            var overlayName = item["Name"]?.ToString() ?? "<unnamed>";
+            logger.Log(LogLevel.Warning, "{0}: Skipping duplicate overlay config {1} ({2})", context, overlayName, overlayKey);
+            return true;
+        }
+
+        private static string GetOverlayIdentity(JObject item)
+        {
+            if (item == null)
+            {
+                return null;
+            }
+
+            if (Guid.TryParse(item["Uuid"]?.ToString(), out var uuid) && uuid != Guid.Empty)
+            {
+                return "uuid:" + uuid.ToString("D");
+            }
+
+            var typeName = item["$type"]?.ToString();
+            var name = item["Name"]?.ToString();
+            if (!string.IsNullOrEmpty(typeName) && !string.IsNullOrEmpty(name))
+            {
+                return "type-name:" + typeName + "|" + name;
+            }
+
+            if (!string.IsNullOrEmpty(name))
+            {
+                return "name:" + name;
+            }
+
+            return null;
+        }
+
+        private IOverlayConfig DeserializeOverlayConfig(JObject item)
+        {
+            var typeToken = item["$type"];
+            if (typeToken == null)
+            {
+                throw new Exception("Missing $type field.");
+            }
+
+            var typeName = typeToken.ToString();
+            var type = GetType(typeName.Split(',')[0]);
+            if (type == null)
+            {
+                throw new Exception($"Type {typeName} not found!");
+            }
+
+            return (IOverlayConfig)JsonConvert.DeserializeObject(
+                JsonCompat.SerializeCompact(item),
+                type,
+                new ConfigCreationConverter(_container)
+            );
+        }
     }
 }
+

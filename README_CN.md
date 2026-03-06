@@ -31,7 +31,23 @@
 * 安装Visual Studio 2019（早期版本未经测试但可能可以工作）和.NET桌面工作负载工具
 * 用git查看源代码，或将源代码下载为ZIP文件并解压缩。
 * 运行`tools/fetch_deps.ps1`
-* 运行`build.bat`
+* 日常开发构建请优先使用标准的 .NET CLI 命令：
+
+```powershell
+dotnet build .\OverlayPlugin.sln -c Debug
+```
+
+* 如果你只是想验证 Chromium / CefSharp 相关部分，也可以只构建渲染器项目：
+
+```powershell
+dotnet build .\HtmlRenderer\HtmlRenderer.csproj -c Debug
+```
+
+* 如果你想要的是发布包，而不是普通的开发构建，请运行`build.bat`或`build.ps1`。
+
+`build.bat` / `build.ps1`是发布打包脚本，不只是普通编译命令。它们会调用`dotnet publish`，整理`out\Release`中的输出文件，并生成压缩包。
+
+* 如果你需要单独生成 CEF 运行库压缩包，请运行`build-cef-redists.ps1`。
 
 完成后, 插件文件`OverlayPlugin.dll`将出现在`out`文件夹中。根据您设定的构建配置，它将位于`Release`或`Debug`子文件夹中。
 
