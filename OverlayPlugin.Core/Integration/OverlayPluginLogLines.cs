@@ -243,7 +243,7 @@ namespace RainbowMage.OverlayPlugin
                 {
                     LogOnce(LogLevel.Info, $"Could not detect game version from FFXIV_ACT_Plugin, defaulting to latest version for region {machinaRegion}");
                     version = GetLatestKnownVersion();
-                    
+
                     if (version != null)
                     {
                         LogOnce(LogLevel.Info, $"Detected most recent version for {machinaRegion} = {version}");

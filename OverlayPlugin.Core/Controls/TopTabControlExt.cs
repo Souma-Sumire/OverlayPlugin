@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -13,14 +13,14 @@ namespace RainbowMage.OverlayPlugin
     {
         #region 配色（与 TabControlExt 保持一致）
 
-        static readonly Color TabBarBg      = Color.FromArgb(243, 243, 243);  // 标签栏背景
-        static readonly Color TabBarBorder  = Color.FromArgb(226, 226, 226);  // 标签栏底部分割线
-        static readonly Color ItemHoverBg   = Color.FromArgb(234, 234, 234);  // 悬停背景
-        static readonly Color ItemSelectedBg= Color.FromArgb(255, 255, 255);  // 选中背景
-        static readonly Color AccentColor   = Color.FromArgb(0, 120, 215);    // 选中底部高亮条
-        static readonly Color TextNormal    = Color.FromArgb(51, 51, 51);     // 普通文字
-        static readonly Color TextSelected  = Color.FromArgb(0, 0, 0);        // 选中文字
-        static readonly Color ContentBg     = SystemColors.ControlLightLight; // 内容区背景
+        static readonly Color TabBarBg = Color.FromArgb(243, 243, 243);  // 标签栏背景
+        static readonly Color TabBarBorder = Color.FromArgb(226, 226, 226);  // 标签栏底部分割线
+        static readonly Color ItemHoverBg = Color.FromArgb(234, 234, 234);  // 悬停背景
+        static readonly Color ItemSelectedBg = Color.FromArgb(255, 255, 255);  // 选中背景
+        static readonly Color AccentColor = Color.FromArgb(0, 120, 215);    // 选中底部高亮条
+        static readonly Color TextNormal = Color.FromArgb(51, 51, 51);     // 普通文字
+        static readonly Color TextSelected = Color.FromArgb(0, 0, 0);        // 选中文字
+        static readonly Color ContentBg = SystemColors.ControlLightLight; // 内容区背景
 
         #endregion
 
