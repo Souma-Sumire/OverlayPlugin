@@ -710,7 +710,7 @@ version: 2
                 simpLogBox.AppendText("\r\nExtracting ngrok client...\r\n");
                 try
                 {
-                    using (var archive = ZipArchive.Open(ngrokPath + ".zip"))
+                    using (var archive = ZipArchive.OpenArchive(ngrokPath + ".zip", null))
                     using (var reader = archive.ExtractAllEntries())
                     {
                         while (reader.MoveToNextEntry())

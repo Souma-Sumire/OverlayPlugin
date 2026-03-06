@@ -25,9 +25,7 @@ if (Test-Path "OverlayPlugin.Core\Thirdparty\FFXIVClientStructs\Base") {
     
     if ($exePath -eq $null) {
         echo "==> Building StripFFXIVClientStructs..."
-        # There's probably a better way to target just StripFFXIVClientStructs for build but `dotnet` was insisting on
-        # building all associated projects even when passing the `-t:StripFFXIVClientStructs` flag through to msbuild
-        dotnet publish -v quiet -c release -a x64 ".\tools\StripFFXIVClientStructs\StripFFXIVClientStructs\StripFFXIVClientStructs.csproj"
+        dotnet build -v quiet -c release ".\tools\StripFFXIVClientStructs\StripFFXIVClientStructs\StripFFXIVClientStructs.csproj"
     }
 
     cd OverlayPlugin.Core\Thirdparty\FFXIVClientStructs\Base

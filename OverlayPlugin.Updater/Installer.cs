@@ -231,7 +231,7 @@ namespace RainbowMage.OverlayPlugin.Updater
                 var contentsPath = Path.Combine(TempDir, "contents");
                 Directory.CreateDirectory(contentsPath);
 
-                using (var archive = ArchiveFactory.Open(archivePath))
+                using (var archive = ArchiveFactory.OpenArchive(archivePath, null))
                 {
                     var total = 0d;
                     var done = 0d;
@@ -246,13 +246,6 @@ namespace RainbowMage.OverlayPlugin.Updater
 
                     using (var reader = archive.ExtractAllEntries())
                     {
-                        reader.EntryExtractionProgress += (sender, e) =>
-                        {
-                            var percent = (float)(done + e.ReaderProgress.BytesTransferred) / total;
-
-                            _display.UpdateStatus(Math.Min(percent, 1), $"[2/2]: {reader.Entry.Key}");
-                        };
-
                         cancel = _display.GetCancelToken();
                         _display.Log(Resources.LogExtractingFiles);
 
@@ -276,6 +269,9 @@ namespace RainbowMage.OverlayPlugin.Updater
                                     outPath = string.Join("" + Path.DirectorySeparatorChar, parts.ToList().GetRange(stripDirs, parts.Length - stripDirs));
                                 }
                             }
+
+                            var percent = (float)done / total;
+                            _display.UpdateStatus(Math.Min(percent, 1), $"[2/2]: {reader.Entry.Key}");
 
                             outPath = Path.Combine(contentsPath, outPath);
 

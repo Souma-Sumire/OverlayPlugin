@@ -13,13 +13,15 @@ namespace RainbowMage.OverlayPlugin.Updater
 {
     public class CefInstaller
     {
-
-        const string CEF_DL = "https://github.com/ngld/OverlayPlugin/releases/download/v0.7.0/CefSharp-{CEF_VERSION}-{ARCH}.7z";
-        const string CEF_VERSION = "95.7.14";
+        const string CEF_DL =
+            "https://github.com/Souma-Sumire/CeF/releases/download/v1.0.0/CefSharp-{CEF_VERSION}-{ARCH}.7z";
+        const string CEF_VERSION = "145.0.26";
 
         public static string GetUrl()
         {
-            return CEF_DL.Replace("{CEF_VERSION}", CEF_VERSION).Replace("{ARCH}", Environment.Is64BitProcess ? "x64" : "x86");
+            return CEF_DL
+                .Replace("{CEF_VERSION}", CEF_VERSION)
+                .Replace("{ARCH}", Environment.Is64BitProcess ? "x64" : "x86");
         }
 
         public static async Task<bool> EnsureCef(string cefPath)
@@ -33,7 +35,8 @@ namespace RainbowMage.OverlayPlugin.Updater
                 {
                     NativeMethods.FreeLibrary(lib);
 
-                    if (!Environment.Is64BitProcess) break;
+                    if (!Environment.Is64BitProcess)
+                        break;
 
                     lib = NativeMethods.LoadLibrary("vcruntime140_1.dll");
                     if (lib != IntPtr.Zero)
@@ -71,7 +74,17 @@ namespace RainbowMage.OverlayPlugin.Updater
             }
 
             var manifest = Path.Combine(cefPath, "version.txt");
-            var importantFiles = new List<string>() { "CefSharp.dll", "CefSharp.Core.dll", "CefSharp.OffScreen.dll", "CefSharp.BrowserSubprocess.exe", "CefSharp.BrowserSubprocess.Core.dll", "libcef.dll", "libEGL.dll", "libGLESv2.dll" };
+            var importantFiles = new List<string>()
+            {
+                "CefSharp.dll",
+                "CefSharp.Core.dll",
+                "CefSharp.OffScreen.dll",
+                "CefSharp.BrowserSubprocess.exe",
+                "CefSharp.BrowserSubprocess.Core.dll",
+                "libcef.dll",
+                "libEGL.dll",
+                "libGLESv2.dll",
+            };
 
             if (File.Exists(manifest))
             {
@@ -89,7 +102,8 @@ namespace RainbowMage.OverlayPlugin.Updater
                         }
                     }
 
-                    if (itsFine) return true;
+                    if (itsFine)
+                        return true;
                 }
             }
 
@@ -98,7 +112,11 @@ namespace RainbowMage.OverlayPlugin.Updater
 
         public static async Task<bool> InstallCef(string cefPath, string archivePath = null)
         {
-            var result = await Installer.Run(archivePath == null ? GetUrl() : archivePath, cefPath, "OverlayPluginCef.tmp");
+            var result = await Installer.Run(
+                archivePath == null ? GetUrl() : archivePath,
+                cefPath,
+                "OverlayPluginCef.tmp"
+            );
             if (!result || !Directory.Exists(cefPath))
             {
                 MessageBox.Show(
@@ -118,7 +136,10 @@ namespace RainbowMage.OverlayPlugin.Updater
 
         public static async Task<bool> InstallMsvcrt()
         {
-            var inst = new Installer(Path.Combine(Path.GetTempPath(), "OverlayPlugin.tmp"), "msvcrt");
+            var inst = new Installer(
+                Path.Combine(Path.GetTempPath(), "OverlayPlugin.tmp"),
+                "msvcrt"
+            );
             var exePath = Path.Combine(inst.TempDir, "vc_redist.x64.exe");
 
             var libname = Environment.Is64BitProcess ? "vcruntime140_1.dll" : "vcruntime140.dll";
@@ -127,7 +148,10 @@ namespace RainbowMage.OverlayPlugin.Updater
             {
                 if (inst.Download("https://aka.ms/vs/17/release/vc_redist.x64.exe", exePath))
                 {
-                    inst.Display.UpdateStatus(0, string.Format(Resources.StatusLaunchingInstaller, 2, 2));
+                    inst.Display.UpdateStatus(
+                        0,
+                        string.Format(Resources.StatusLaunchingInstaller, 2, 2)
+                    );
                     inst.Display.Log(Resources.LogLaunchingInstaller);
 
                     try
@@ -138,7 +162,9 @@ namespace RainbowMage.OverlayPlugin.Updater
                     }
                     catch (System.ComponentModel.Win32Exception ex)
                     {
-                        inst.Display.Log(string.Format(Resources.LaunchingInstallerFailed, ex.Message));
+                        inst.Display.Log(
+                            string.Format(Resources.LaunchingInstallerFailed, ex.Message)
+                        );
                         inst.Display.Log(Resources.LogRetry);
 
                         using (var proc = new Process())
@@ -151,7 +177,10 @@ namespace RainbowMage.OverlayPlugin.Updater
                         var cancel = inst.Display.GetCancelToken();
 
                         inst.Display.Log(Resources.LogInstallerWaiting);
-                        while (NativeMethods.LoadLibrary(libname) == IntPtr.Zero && !cancel.IsCancellationRequested)
+                        while (
+                            NativeMethods.LoadLibrary(libname) == IntPtr.Zero
+                            && !cancel.IsCancellationRequested
+                        )
                         {
                             Thread.Sleep(500);
                         }
