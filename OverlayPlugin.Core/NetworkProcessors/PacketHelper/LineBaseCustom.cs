@@ -20,7 +20,10 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors.PacketHelper
         protected static FFXIVRepository ffxiv;
 
         protected readonly Func<string, DateTime, bool> logWriter;
-        protected readonly RegionalizedPacketHelper<
+        protected readonly OverlayPluginLogLineConfig opcodeConfig;
+        protected readonly string opcodeName;
+        protected readonly ILogger logger;
+        protected RegionalizedPacketHelper<
             HeaderStruct_Global, PacketStruct_Global,
             HeaderStruct_CN, PacketStruct_CN,
             HeaderStruct_KR, PacketStruct_KR,
@@ -33,18 +36,24 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors.PacketHelper
             ffxiv.RegisterNetworkParser(MessageReceived);
             ffxiv.RegisterProcessChangedHandler(ProcessChanged);
 
-            var opcodeConfig = container.Resolve<OverlayPluginLogLineConfig>();
+            this.opcodeConfig = container.Resolve<OverlayPluginLogLineConfig>();
+            this.opcodeName = opcodeName;
 
             packetHelper = RegionalizedPacketHelper<
                 HeaderStruct_Global, PacketStruct_Global,
                 HeaderStruct_CN, PacketStruct_CN,
                 HeaderStruct_KR, PacketStruct_KR,
-                HeaderStruct_TC, PacketStruct_TC>.CreateFromOpcodeConfig(opcodeConfig, opcodeName);
+                HeaderStruct_TC, PacketStruct_TC>.CreateFromOpcodeConfig(this.opcodeConfig, this.opcodeName);
+
+            this.logger = container.Resolve<ILogger>();
+            if (packetHelper != null && this.logger != null)
+            {
+                this.logger.Log(LogLevel.Info, $"[{logLineName}] Initialized PacketHelper: Global=0x{packetHelper.global.Opcode:X}, CN=0x{packetHelper.cn.Opcode:X}, KR=0x{packetHelper.kr.Opcode:X}, TC=0x{packetHelper.tc.Opcode:X}");
+            }
 
             if (packetHelper == null)
             {
-                var logger = container.Resolve<ILogger>();
-                logger.Log(LogLevel.Error, $"Failed to initialize {logLineName}: Failed to create {opcodeName} packet helper from opcode configs and native structs");
+                this.logger?.Log(LogLevel.Error, $"Failed to initialize {logLineName}: Failed to create {opcodeName} packet helper from opcode configs and native structs");
                 return;
             }
 
@@ -64,6 +73,23 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors.PacketHelper
                 return;
 
             currentRegion = null;
+
+            if (process != null)
+            {
+                var gameVersion = ffxiv.GetGameVersion();
+                this.logger?.Log(LogLevel.Info, $"[LineBaseCustom] Process changed. Detected GameVersion: {gameVersion ?? "null"}. Reloading opcodes for {this.opcodeName}...");
+
+                packetHelper = RegionalizedPacketHelper<
+                    HeaderStruct_Global, PacketStruct_Global,
+                    HeaderStruct_CN, PacketStruct_CN,
+                    HeaderStruct_KR, PacketStruct_KR,
+                    HeaderStruct_TC, PacketStruct_TC>.CreateFromOpcodeConfig(this.opcodeConfig, this.opcodeName);
+
+                if (packetHelper != null && this.logger != null)
+                {
+                    this.logger.Log(LogLevel.Info, $"[LineBaseCustom] Updated PacketHelper for {this.opcodeName}: Global=0x{packetHelper.global.Opcode:X}, CN=0x{packetHelper.cn.Opcode:X}, KR=0x{packetHelper.kr.Opcode:X}, TC=0x{packetHelper.tc.Opcode:X}");
+                }
+            }
         }
 
         protected virtual unsafe void MessageReceived(string id, long epoch, byte[] message)

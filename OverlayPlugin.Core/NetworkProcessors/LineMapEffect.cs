@@ -330,7 +330,6 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
         public const uint LogFileLineID = 257;
         public const string logLineName = "MapEffect";
         public const string MachinaPacketName = "MapEffect";
-        private readonly ILogger logger;
         private RegionalizedPacketHelper<
             Server_MessageHeader_Global, LineMapEffect.MapEffect4_v72,
             Server_MessageHeader_CN, LineMapEffect.MapEffect4_v72,
@@ -352,8 +351,6 @@ namespace RainbowMage.OverlayPlugin.NetworkProcessors
         public LineMapEffect(TinyIoCContainer container)
             : base(container, LogFileLineID, logLineName, MachinaPacketName)
         {
-            logger = container.Resolve<ILogger>();
-
             var opcodeConfig = container.Resolve<OverlayPluginLogLineConfig>();
 
             packetHelper_4 = RegionalizedPacketHelper<

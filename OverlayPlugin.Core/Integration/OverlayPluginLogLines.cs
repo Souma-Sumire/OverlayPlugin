@@ -199,19 +199,7 @@ namespace RainbowMage.OverlayPlugin
                     {
                         return opcode;
                     }
-                    else
-                    {
-                        LogException($"No {opcodeType} opcode for game region {machinaRegion}, version {version}, opcode name {name}");
-                    }
                 }
-                else
-                {
-                    LogException($"No {opcodeType} opcodes for game region {machinaRegion}, version {version}");
-                }
-            }
-            else
-            {
-                LogException($"No {opcodeType} opcodes for game region {machinaRegion}");
             }
 
             return null;
@@ -230,10 +218,10 @@ namespace RainbowMage.OverlayPlugin
             get
             {
                 var version = repository.GetGameVersion();
-                if (version == null || version == "")
-                {
-                    LogOnce(LogLevel.Info, $"Could not detect game version from FFXIV_ACT_Plugin, defaulting to latest version for region {machinaRegion}");
 
+                // Helper to get the latest known version from config/files
+                string GetLatestKnownVersion()
+                {
                     var possibleVersions = new List<string>();
                     if (opcodesFile != null && opcodesFile.ContainsKey(machinaRegion))
                     {
@@ -248,9 +236,16 @@ namespace RainbowMage.OverlayPlugin
                     }
                     possibleVersions.Sort();
 
-                    if (possibleVersions.Count > 0)
+                    return possibleVersions.Count > 0 ? possibleVersions[possibleVersions.Count - 1] : null;
+                }
+
+                if (string.IsNullOrEmpty(version))
+                {
+                    LogOnce(LogLevel.Info, $"Could not detect game version from FFXIV_ACT_Plugin, defaulting to latest version for region {machinaRegion}");
+                    version = GetLatestKnownVersion();
+                    
+                    if (version != null)
                     {
-                        version = possibleVersions[possibleVersions.Count - 1];
                         LogOnce(LogLevel.Info, $"Detected most recent version for {machinaRegion} = {version}");
                     }
                     else
@@ -260,19 +255,41 @@ namespace RainbowMage.OverlayPlugin
                     }
                 }
 
-                var opcode = GetOpcode(name, opcodesConfig, version, "config", machinaRegion);
+                // Helper to attempt fetching an opcode with a specific version
+                IOpcodeConfigEntry TryFetchOpcode(string targetVersion)
+                {
+                    var result = GetOpcode(name, opcodesConfig, targetVersion, "config", machinaRegion);
+                    if (result == null)
+                    {
+                        result = GetOpcode(name, opcodesFile, targetVersion, "file", machinaRegion);
+
+                        // Try once to get this remotely, but only if this opcode or version is missing.
+                        if (result == null && !haveAttemptedOpcodeDownload)
+                        {
+                            haveAttemptedOpcodeDownload = true;
+                            SaveRemoteOpcodesToConfig();
+                            return GetOpcode(name, opcodesConfig, targetVersion, "config", machinaRegion);
+                        }
+                    }
+                    return result;
+                }
+
+                // 1. Try with the exact version first
+                var opcode = TryFetchOpcode(version);
+
+                // 2. If exactly matched version fails (e.g. game updated but opcodes.json is old),
+                //    fallback to the latest known version we have locally/remotely to prevent a hard reset to 0x0.
                 if (opcode == null)
                 {
-                    opcode = GetOpcode(name, opcodesFile, version, "file", machinaRegion);
-
-                    // Try once to get this remotely, but only if this opcode or version is missing.
-                    // TODO: we could consider getting this once always too, but for now
-                    // if we ever have an incorrect (but present) opcode, another release is required.
-                    if (opcode == null && !haveAttemptedOpcodeDownload)
+                    var fallbackVersion = GetLatestKnownVersion();
+                    if (fallbackVersion != null && fallbackVersion != version)
                     {
-                        haveAttemptedOpcodeDownload = true;
-                        SaveRemoteOpcodesToConfig();
-                        return GetOpcode(name, opcodesConfig, version, "config", machinaRegion);
+                        LogOnce(LogLevel.Info, $"Could not find opcodes for detected version {version}, falling back to latest known version {fallbackVersion} for region {machinaRegion}");
+                        opcode = TryFetchOpcode(fallbackVersion);
+                    }
+                    else
+                    {
+                        LogOnce(LogLevel.Error, $"No file opcodes for game region {machinaRegion}, version {version}");
                     }
                 }
 
