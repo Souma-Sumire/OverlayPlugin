@@ -3,213 +3,213 @@
 // For more information, see comments on https://github.com/OverlayPlugin/OverlayPlugin/issues/235
 {
     "Chinese": {
-        "2025.12.18.0000.0000": {
-            // Version: 7.40h1
+        "2026.02.20.0000.0000": {
+            // Version: 7.45
             "MapEffect": {
-                "opcode": 295,
+                "opcode": 472,
                 "size": 11
             },
             "MapEffect4": {
-                "opcode": 211,
+                "opcode": 882,
                 "size": 0
             },
             "MapEffect8": {
-                "opcode": 231,
+                "opcode": 850,
                 "size": 0
             },
             "MapEffect12": {
-                "opcode": 919,
+                "opcode": 611,
                 "size": 0
             },
             "CEDirector": {
-                "opcode": 553,
+                "opcode": 631,
                 "size": 16
             },
             "RSVData": {
-                "opcode": 568,
+                "opcode": 930,
                 "size": 1080
             },
             "NpcYell": {
-                "opcode": 315,
+                "opcode": 360,
                 "size": 32
             },
             "BattleTalk2": {
-                "opcode": 578,
+                "opcode": 351,
                 "size": 40
             },
             "Countdown": {
-                "opcode": 618,
+                "opcode": 866,
                 "size": 48
             },
             "CountdownCancel": {
-                "opcode": 650,
+                "opcode": 328,
                 "size": 40
             },
             "ActorMove": {
-                "opcode": 614,
+                "opcode": 788,
                 "size": 16
             },
             "ActorSetPos": {
-                "opcode": 504,
+                "opcode": 505,
                 "size": 24
             }
         }
     },
     "Global": {
-        "2025.12.18.0000.0000": {
-            // Version: 7.40h1
+        "2026.02.20.0000.0000": {
+            // Version: 7.45
             "MapEffect": {
-                "opcode": 295,
+                "opcode": 472,
                 "size": 11
             },
             "MapEffect4": {
-                "opcode": 211,
+                "opcode": 882,
                 "size": 0
             },
             "MapEffect8": {
-                "opcode": 231,
+                "opcode": 850,
                 "size": 0
             },
             "MapEffect12": {
-                "opcode": 919,
+                "opcode": 611,
                 "size": 0
             },
             "CEDirector": {
-                "opcode": 553,
+                "opcode": 631,
                 "size": 16
             },
             "RSVData": {
-                "opcode": 568,
+                "opcode": 930,
                 "size": 1080
             },
             "NpcYell": {
-                "opcode": 315,
+                "opcode": 360,
                 "size": 32
             },
             "BattleTalk2": {
-                "opcode": 578,
+                "opcode": 351,
                 "size": 40
             },
             "Countdown": {
-                "opcode": 618,
+                "opcode": 866,
                 "size": 48
             },
             "CountdownCancel": {
-                "opcode": 650,
+                "opcode": 328,
                 "size": 40
             },
             "ActorMove": {
-                "opcode": 614,
+                "opcode": 788,
                 "size": 16
             },
             "ActorSetPos": {
-                "opcode": 504,
+                "opcode": 505,
                 "size": 24
             }
         }
     },
     "Korean": {
-        "2025.11.11.0000.0000": {
-            // Version: 7.31
+        "2026.02.06.0000.0000": {
+            // Version: 7.4h
             "MapEffect": {
-                "opcode": 945,
+                "opcode": 299,
                 "size": 11
             },
             "MapEffect4": {
-                "opcode": 675,
+                "opcode": 771,
                 "size": 0
             },
             "MapEffect8": {
-                "opcode": 316,
+                "opcode": 437,
                 "size": 0
             },
             "MapEffect12": {
-                "opcode": 333,
+                "opcode": 586,
                 "size": 0
             },
             "CEDirector": {
-                "opcode": 128,
+                "opcode": 401,
                 "size": 16
             },
             "RSVData": {
-                "opcode": 743,
+                "opcode": 279,
                 "size": 1080
             },
             "NpcYell": {
-                "opcode": 738,
+                "opcode": 231,
                 "size": 32
             },
             "BattleTalk2": {
-                "opcode": 347,
+                "opcode": 583,
                 "size": 40
             },
             "Countdown": {
-                "opcode": 561,
+                "opcode": 499,
                 "size": 48
             },
             "CountdownCancel": {
-                "opcode": 951,
+                "opcode": 477,
                 "size": 40
             },
             "ActorMove": {
-                "opcode": 948,
+                "opcode": 718,
                 "size": 16
             },
             "ActorSetPos": {
-                "opcode": 579,
+                "opcode": 785,
                 "size": 24
             }
         }
     },
-    "Tc": { // Traditional Chinese
-        "2025.12.05.0000.0000": {
-            // Version: 7.2, maybe?
+    "TraditionalChinese": {
+        "2026.01.22.0000.0000": {
+            // Version: 7.01, but client structs 7.2
             "CountdownCancel": {
-                "opcode": 432,
+                "opcode": 700,
                 "size": 0
             },
             "NpcYell": {
-                "opcode": 410,
+                "opcode": 127,
                 "size": 0
             },
             "MapEffect": {
-                "opcode": 774,
+                "opcode": 630,
                 "size": 0
             },
             "ActorSetPos": {
-                "opcode": 759,
+                "opcode": 761,
                 "size": 0
             },
             "Countdown": {
-                "opcode": 757,
+                "opcode": 116,
                 "size": 0
             },
             "RSVData": {
-                "opcode": 558,
+                "opcode": 203,
                 "size": 0
             },
             "MapEffect12": {
-                "opcode": 617,
+                "opcode": 598,
                 "size": 0
             },
             "ActorMove": {
-                "opcode": 879,
+                "opcode": 812,
                 "size": 0
             },
             "CEDirector": {
-                "opcode": 587,
+                "opcode": 601,
                 "size": 0
             },
             "MapEffect4": {
-                "opcode": 179,
+                "opcode": 894,
                 "size": 0
             },
             "BattleTalk2": {
-                "opcode": 987,
+                "opcode": 262,
                 "size": 0
             },
             "MapEffect8": {
-                "opcode": 994,
+                "opcode": 278,
                 "size": 0
             }
         }
